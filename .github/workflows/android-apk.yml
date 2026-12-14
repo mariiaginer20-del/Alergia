@@ -50,7 +50,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Compilar APK Debug
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache
 
       - name: Subir APK generado
         uses: actions/upload-artifact@v4
