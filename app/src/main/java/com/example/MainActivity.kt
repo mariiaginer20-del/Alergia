@@ -77,6 +77,7 @@ import com.example.ui.screens.TodayCheckInScreen
 import com.example.ui.theme.AlerDiaTheme
 import com.example.util.DateUtils
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -147,6 +148,31 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun AppContent(openTodayTrigger: Int) {
+    val context = LocalContext.current
+    val isFirebaseInitialized = remember(context) {
+        FirebaseApp.getApps(context).isNotEmpty()
+    }
+    if (!isFirebaseInitialized) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "Falta el archivo app/google-services.json en esta compilación. Añádelo al repositorio o como secreto GOOGLE_SERVICES_JSON en GitHub Actions para activar el inicio de sesión y la nube.",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+        }
+        return
+    }
+
     var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
 
     DisposableEffect(Unit) {
