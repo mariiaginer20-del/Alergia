@@ -100,7 +100,7 @@ fun MonthlySummaryScreen(
         AllergyViewModel.computeMonthlySummary(selectedMonthKey, allLogs)
     }
 
-    var exportAllHistory by remember { mutableStateOf(false) }
+    var exportAllHistory by remember { mutableStateOf(true) }
     var isExporting by remember { mutableStateOf(false) }
     var selectedDayDetailDateKey by remember { mutableStateOf<String?>(null) }
 
@@ -108,7 +108,7 @@ fun MonthlySummaryScreen(
         if (exportAllHistory) allLogs else summary.logs
     }
     val exportPeriodTitle = remember(exportAllHistory, selectedMonthKey) {
-        if (exportAllHistory) "Historial completo" else DateUtils.formatMonthTitle(selectedMonthKey)
+        if (exportAllHistory) "Todos los datos" else DateUtils.formatMonthTitle(selectedMonthKey)
     }
     val exportFileSuffix = remember(exportAllHistory, selectedMonthKey) {
         if (exportAllHistory) "Completo" else selectedMonthKey
@@ -243,11 +243,28 @@ fun MonthlySummaryScreen(
                         )
                     }
 
-                    // Scope pills (Este mes / Todo)
+                    // Scope pills (Todos los datos por defecto / Este mes)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
+                        Surface(
+                            onClick = { exportAllHistory = true },
+                            shape = RoundedCornerShape(50.dp),
+                            color = if (exportAllHistory) CharcoalInk else WarmCreamSurface.copy(alpha = 0.65f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(36.dp)
+                                .testTag("pdf_scope_all_button")
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "Todos los datos (${allLogs.size})",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (exportAllHistory) WarmCreamBg else CharcoalInk
+                                )
+                            }
+                        }
                         Surface(
                             onClick = { exportAllHistory = false },
                             shape = RoundedCornerShape(50.dp),
@@ -262,23 +279,6 @@ fun MonthlySummaryScreen(
                                     text = "Este mes (${summary.totalLoggedDays})",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = if (!exportAllHistory) WarmCreamBg else CharcoalInk
-                                )
-                            }
-                        }
-                        Surface(
-                            onClick = { exportAllHistory = true },
-                            shape = RoundedCornerShape(50.dp),
-                            color = if (exportAllHistory) CharcoalInk else WarmCreamSurface.copy(alpha = 0.65f),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(36.dp)
-                                .testTag("pdf_scope_all_button")
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(
-                                    text = "Todo (${allLogs.size})",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (exportAllHistory) WarmCreamBg else CharcoalInk
                                 )
                             }
                         }
@@ -336,7 +336,10 @@ fun MonthlySummaryScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Exportar PDF", style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                text = if (exportAllHistory) "Exportar PDF completo" else "Exportar mes PDF",
+                                style = MaterialTheme.typography.labelLarge
+                            )
                         }
 
                         EditorialCircleIconButton(

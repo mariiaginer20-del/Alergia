@@ -129,8 +129,11 @@ object AllergyPdfExporter {
             10f, 10f, fillPaint
         )
         canvas.drawText("AlerDía · Informe Clínico para Alergología", MARGIN + 16f, MARGIN + 27f, titlePaint)
+        val rangeSuffix = if (logs.size >= 2) {
+            " (${DateUtils.formatShortDate(logs.first().dateKey)} – ${DateUtils.formatShortDate(logs.last().dateKey)})"
+        } else ""
         canvas.drawText(
-            "Período: $periodTitle   |   Generado el ${DateUtils.formatNowTimestamp()}",
+            "Alcance: $periodTitle$rangeSuffix   |   Generado el ${DateUtils.formatNowTimestamp()}",
             MARGIN + 16f,
             MARGIN + 47f,
             subtitlePaint
@@ -142,8 +145,10 @@ object AllergyPdfExporter {
         val patientName = profile?.patientName?.takeIf { it.isNotBlank() } ?: "Paciente (no especificado)"
         val allergistName = profile?.allergistName?.takeIf { it.isNotBlank() } ?: "No especificado"
         val knownAllergies = profile?.knownAllergies?.takeIf { it.isNotBlank() } ?: "Sin especificar"
+        val regularMeds = profile?.regularMedications?.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "Ninguna especificada"
         val allergyLines = wrapText("Alergias conocidas: $knownAllergies", bodyPaint, CONTENT_WIDTH - 24f)
-        val patientCardHeight = 46f + allergyLines.size * 13f
+        val regularMedLines = wrapText("Medicación habitual: $regularMeds", bodyPaint, CONTENT_WIDTH - 24f)
+        val patientCardHeight = 44f + (allergyLines.size + regularMedLines.size) * 13f
 
         fillPaint.color = mintBgColor
         canvas.drawRoundRect(
@@ -154,6 +159,10 @@ object AllergyPdfExporter {
         canvas.drawText("Especialista: $allergistName", MARGIN + CONTENT_WIDTH * 0.54f, y + 18f, bodyPaint)
         var infoY = y + 35f
         for (line in allergyLines) {
+            canvas.drawText(line, MARGIN + 12f, infoY, bodyPaint)
+            infoY += 13f
+        }
+        for (line in regularMedLines) {
             canvas.drawText(line, MARGIN + 12f, infoY, bodyPaint)
             infoY += 13f
         }
@@ -192,7 +201,12 @@ object AllergyPdfExporter {
 
         // --- Daily Evolution Mini Bar Chart (if logs exist) ---
         if (logs.isNotEmpty()) {
-            canvas.drawText("Evolución diaria de intensidad (1 = Muy leve, 5 = Crisis)", MARGIN, y, sectionTitlePaint)
+            val chartTitle = if (logs.size > 31) {
+                "Evolución diaria reciente (últimos 31 registros · 1 = Muy leve, 5 = Crisis)"
+            } else {
+                "Evolución diaria de intensidad (1 = Muy leve, 5 = Crisis)"
+            }
+            canvas.drawText(chartTitle, MARGIN, y, sectionTitlePaint)
             y += 10f
             val chartRect = RectF(MARGIN, y, PAGE_WIDTH - MARGIN, y + 78f)
             fillPaint.color = Color.WHITE
@@ -277,6 +291,64 @@ object AllergyPdfExporter {
             }
         }
         y += blockRows * 14f + 16f
+
+        // --- Monthly Breakdown (when logs span multiple months) ---
+        val monthGroups = logs.groupBy { it.monthKey.ifBlank { it.dateKey.take(7) } }
+            .entries
+            .sortedBy { it.key }
+        if (monthGroups.size > 1) {
+            val neededH = 38f + monthGroups.size * 18f
+            if (y + neededH > PAGE_HEIGHT - MARGIN - 20f) {
+                drawPageFooter(canvas, pageNumber, mutedPaint)
+                document.finishPage(page)
+                pageNumber++
+                pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
+                page = document.startPage(pageInfo)
+                canvas = page.canvas
+                y = MARGIN
+            }
+            canvas.drawText("Resumen comparativo por meses", MARGIN, y, sectionTitlePaint)
+            y += 8f
+            fillPaint.color = tealColor
+            canvas.drawRect(MARGIN, y, PAGE_WIDTH - MARGIN, y + 18f, fillPaint)
+            val mhp = Paint(boldBodyPaint).apply { color = Color.WHITE; textSize = 8.5f }
+            canvas.drawText("Mes", MARGIN + 8f, y + 12f, mhp)
+            canvas.drawText("Días", MARGIN + 160f, y + 12f, mhp)
+            canvas.drawText("Nivel medio", MARGIN + 230f, y + 12f, mhp)
+            canvas.drawText("Medicación", MARGIN + 330f, y + 12f, mhp)
+            canvas.drawText("Días 4–5", MARGIN + 440f, y + 12f, mhp)
+            y += 18f
+
+            monthGroups.forEachIndexed { idx, (monthKey, mLogs) ->
+                if (y + 18f > PAGE_HEIGHT - MARGIN - 22f) {
+                    drawPageFooter(canvas, pageNumber, mutedPaint)
+                    document.finishPage(page)
+                    pageNumber++
+                    pageInfo = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, pageNumber).create()
+                    page = document.startPage(pageInfo)
+                    canvas = page.canvas
+                    y = MARGIN
+                }
+                if (idx % 2 == 1) {
+                    fillPaint.color = rowAltBgColor
+                    canvas.drawRect(MARGIN, y, PAGE_WIDTH - MARGIN, y + 18f, fillPaint)
+                }
+                canvas.drawLine(MARGIN, y + 18f, PAGE_WIDTH - MARGIN, y + 18f, strokePaint)
+
+                val mAvg = mLogs.map { it.severityLevel }.average()
+                val mMedCount = mLogs.count { it.tookMedication }
+                val mMedPct = (mMedCount * 100) / mLogs.size.coerceAtLeast(1)
+                val mHigh = mLogs.count { it.severityLevel >= 4L }
+
+                canvas.drawText(DateUtils.formatMonthTitle(monthKey), MARGIN + 8f, y + 12.5f, boldBodyPaint)
+                canvas.drawText("${mLogs.size}", MARGIN + 160f, y + 12.5f, bodyPaint)
+                canvas.drawText(String.format(Locale.US, "%.1f / 5", mAvg), MARGIN + 230f, y + 12.5f, bodyPaint)
+                canvas.drawText("$mMedCount ($mMedPct%)", MARGIN + 330f, y + 12.5f, bodyPaint)
+                canvas.drawText("$mHigh", MARGIN + 440f, y + 12.5f, bodyPaint)
+                y += 18f
+            }
+            y += 16f
+        }
 
         // --- Detailed Daily Table ---
         fun drawTableHeader(c: Canvas, startY: Float): Float {
