@@ -1,0 +1,199 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.patientName is string &&
+             data.patientName.size() <= 80 &&
+             data.knownAllergies is string &&
+             data.knownAllergies.size() <= 300 &&
+             data.regularMedications is list &&
+             data.regularMedications.size() <= 15 &&
+             (data.regularMedications.size() == 0 || data.regularMedications[0] is string) &&
+             data.allergistName is string &&
+             data.allergistName.size() <= 80 &&
+             data.reminderEnabled is bool &&
+             data.reminderHour is int &&
+             data.reminderHour >= 0 &&
+             data.reminderHour <= 23 &&
+             data.reminderMinute is int &&
+             data.reminderMinute >= 0 &&
+             data.reminderMinute <= 59 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidAllergyLog(data) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.dateKey is string &&
+             data.dateKey.size() == 10 &&
+             data.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+             data.monthKey is string &&
+             data.monthKey.size() == 7 &&
+             data.monthKey.matches('^[0-9]{4}-[0-9]{2}$') &&
+             data.severityLevel is int &&
+             data.severityLevel >= 1 &&
+             data.severityLevel <= 5 &&
+             data.tookMedication is bool &&
+             data.medications is list &&
+             data.medications.size() <= 15 &&
+             (data.medications.size() == 0 || data.medications[0] is string) &&
+             data.medicationNotes is string &&
+             data.medicationNotes.size() <= 300 &&
+             data.symptoms is list &&
+             data.symptoms.size() <= 20 &&
+             (data.symptoms.size() == 0 || data.symptoms[0] is string) &&
+             data.triggers is list &&
+             data.triggers.size() <= 15 &&
+             (data.triggers.size() == 0 || data.triggers[0] is string) &&
+             data.notes is string &&
+             data.notes.size() <= 1000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId',
+                         'patientName',
+                         'knownAllergies',
+                         'regularMedications',
+                         'allergistName',
+                         'reminderEnabled',
+                         'reminderHour',
+                         'reminderMinute',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId',
+                         'patientName',
+                         'knownAllergies',
+                         'regularMedications',
+                         'allergistName',
+                         'reminderEnabled',
+                         'reminderHour',
+                         'reminderMinute',
+                         'createdAt',
+                         'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'patientName',
+                         'knownAllergies',
+                         'regularMedications',
+                         'allergistName',
+                         'reminderEnabled',
+                         'reminderHour',
+                         'reminderMinute',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /allergy_logs/{logId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(logId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().dateKey == logId &&
+                         incoming().keys().hasAll([
+                           'userId',
+                           'dateKey',
+                           'monthKey',
+                           'severityLevel',
+                           'tookMedication',
+                           'medications',
+                           'medicationNotes',
+                           'symptoms',
+                           'triggers',
+                           'notes',
+                           'createdAt',
+                           'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId',
+                           'dateKey',
+                           'monthKey',
+                           'severityLevel',
+                           'tookMedication',
+                           'medications',
+                           'medicationNotes',
+                           'symptoms',
+                           'triggers',
+                           'notes',
+                           'createdAt',
+                           'updatedAt'
+                         ]) &&
+                         isValidAllergyLog(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         isValidAllergyLog(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().monthKey == existing().monthKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'severityLevel',
+                           'tookMedication',
+                           'medications',
+                           'medicationNotes',
+                           'symptoms',
+                           'triggers',
+                           'notes',
+                           'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+  }
+}

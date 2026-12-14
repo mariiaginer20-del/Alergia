@@ -1,0 +1,6 @@
+{
+  "name": "AlerDía",
+  "description": "Seguimiento diario de alergias, síntomas y medicación con resumen mensual y exportación en PDF para tu alergólogo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

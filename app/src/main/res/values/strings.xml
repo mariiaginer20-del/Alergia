@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">AlerDía</string>
+    <string name="nav_today">Hoy</string>
+    <string name="nav_summary">Resumen</string>
+    <string name="nav_history">Historial</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="notification_channel_name">Recordatorio diario de alergia</string>
+    <string name="notification_channel_desc">Aviso diario para registrar tu nivel de alergia, síntomas y medicación</string>
+    <string name="notification_title">¿Cómo ha ido tu alergia hoy?</string>
+    <string name="notification_body">Registra en segundos tu nivel de hoy, si has tomado medicación y tus síntomas.</string>
+</resources>

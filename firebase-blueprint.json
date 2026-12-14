@@ -1,0 +1,150 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil clínico privado y preferencias de recordatorio diario del paciente",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID autenticado del usuario propietario"
+        },
+        "patientName": {
+          "type": "string",
+          "description": "Nombre completo del paciente para el informe del alergólogo"
+        },
+        "knownAllergies": {
+          "type": "string",
+          "description": "Alergias conocidas o diagnóstico previo"
+        },
+        "regularMedications": {
+          "type": "array",
+          "description": "Lista habitual de medicamentos del paciente (máximo 15)"
+        },
+        "allergistName": {
+          "type": "string",
+          "description": "Nombre del especialista alergólogo"
+        },
+        "reminderEnabled": {
+          "type": "boolean",
+          "description": "Si el recordatorio diario por notificación está activo"
+        },
+        "reminderHour": {
+          "type": "integer",
+          "description": "Hora del día (0-23) para el recordatorio diario"
+        },
+        "reminderMinute": {
+          "type": "integer",
+          "description": "Minuto (0-59) para el recordatorio diario"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha de creación (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Última actualización (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "patientName",
+        "knownAllergies",
+        "regularMedications",
+        "allergistName",
+        "reminderEnabled",
+        "reminderHour",
+        "reminderMinute",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AllergyLog": {
+      "title": "AllergyLog",
+      "description": "Registro diario de nivel de alergia, síntomas, medicación y desencadenantes",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID autenticado del usuario propietario"
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Fecha en formato yyyy-MM-dd (coincide con el ID del documento)"
+        },
+        "monthKey": {
+          "type": "string",
+          "description": "Mes en formato yyyy-MM para resúmenes mensuales"
+        },
+        "severityLevel": {
+          "type": "integer",
+          "description": "Nivel de alergia del 1 (muy leve/sin síntomas) al 5 (muy intenso/crisis)"
+        },
+        "tookMedication": {
+          "type": "boolean",
+          "description": "Indica si el paciente tomó medicación ese día"
+        },
+        "medications": {
+          "type": "array",
+          "description": "Medicamentos tomados ese día (máximo 15)"
+        },
+        "medicationNotes": {
+          "type": "string",
+          "description": "Dosis, hora o detalles de la medicación"
+        },
+        "symptoms": {
+          "type": "array",
+          "description": "Síntomas registrados ese día (máximo 20)"
+        },
+        "triggers": {
+          "type": "array",
+          "description": "Posibles desencadenantes del día (máximo 15)"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Observaciones clínicas adicionales para el alergólogo"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha de creación (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Última actualización (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "monthKey",
+        "severityLevel",
+        "tookMedication",
+        "medications",
+        "medicationNotes",
+        "symptoms",
+        "triggers",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Perfil privado del paciente y preferencias de recordatorio"
+    },
+    "/users/{userId}/allergy_logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/AllergyLog"
+      },
+      "description": "Registros diarios de alergia del paciente indexados por fecha yyyy-MM-dd"
+    }
+  }
+}
