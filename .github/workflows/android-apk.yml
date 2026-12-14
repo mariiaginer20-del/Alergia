@@ -8,6 +8,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -52,9 +55,30 @@ jobs:
       - name: Compilar APK Debug
         run: ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache
 
-      - name: Subir APK generado
+      - name: Subir APK como Artifact
         uses: actions/upload-artifact@v4
         with:
           name: AlerDia-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Publicar APK en Releases
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK_PATH=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "No se encontró ningún APK compilado"
+            exit 1
+          fi
+          cp "$APK_PATH" AlerDia-debug.apk
+          TAG="apk-latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" AlerDia-debug.apk --clobber
+          else
+            gh release create "$TAG" AlerDia-debug.apk \
+              --title "AlerDía APK" \
+              --notes "APK compilado automáticamente desde GitHub Actions (ejecución #${{ github.run_number }})." \
+              --latest
+          fi
