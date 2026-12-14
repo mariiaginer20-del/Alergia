@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.util.Log
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,16 +19,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,12 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -59,6 +57,12 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import com.example.R
+import com.example.ui.theme.CharcoalInk
+import com.example.ui.theme.PastelBlue
+import com.example.ui.theme.PastelOlive
+import com.example.ui.theme.PastelPink
+import com.example.ui.theme.PastelYellow
+import com.example.ui.theme.WarmCreamBg
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -218,14 +222,7 @@ fun AuthScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.surfaceContainerLow
-                    )
-                )
-            )
+            .background(MaterialTheme.colorScheme.background)
             .systemBarsPadding(),
         contentAlignment = Alignment.Center
     ) {
@@ -234,88 +231,115 @@ fun AuthScreen(
                 .fillMaxSize()
                 .widthIn(max = 520.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 24.dp),
+                .padding(horizontal = 24.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(185.dp)
-                        .clip(RoundedCornerShape(28.dp))
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.img_allergy_hero_1797257926647),
-                        contentDescription = "Ilustración botánica de bienestar respiratorio AlerDía",
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 Surface(
-                    color = MaterialTheme.colorScheme.primaryContainer,
+                    color = PastelPink,
                     shape = RoundedCornerShape(50.dp)
                 ) {
                     Text(
-                        text = "TU DIARIO CLÍNICO DE ALERGIAS",
+                        text = "DIARIO DE ALERGIAS",
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        fontWeight = FontWeight.Bold,
+                        color = CharcoalInk,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(18.dp))
+
+                Row(
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "AlerDía",
+                        style = MaterialTheme.typography.displayLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center
+                    )
+                    Icon(
+                        imageVector = Icons.Filled.AutoAwesome,
+                        contentDescription = null,
+                        tint = PastelPink,
+                        modifier = Modifier
+                            .padding(start = 2.dp, top = 4.dp)
+                            .size(22.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "AlerDía",
-                    style = MaterialTheme.typography.displaySmall,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "Lleva un control diario de tus síntomas y medicación, y genera informes mensuales listos para tu alergólogo.",
+                    text = "Registra tu nivel de alergia cada día y exporta informes mensuales listos para tu alergólogo.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(26.dp))
 
-                Card(
+                // Pastel editorial preview chips row
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                    ),
-                    shape = RoundedCornerShape(24.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    EditorialMiniStatTile(
+                        title = "Aviso",
+                        value = "Diario",
+                        bg = PastelYellow,
+                        modifier = Modifier.weight(1f)
+                    )
+                    EditorialMiniStatTile(
+                        title = "Resumen",
+                        value = "Mensual",
+                        bg = PastelOlive,
+                        modifier = Modifier.weight(1f)
+                    )
+                    EditorialMiniStatTile(
+                        title = "Informe",
+                        value = "PDF",
+                        bg = PastelBlue,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    shape = RoundedCornerShape(26.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Column(
                         modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        FeatureRow(
+                        EditorialFeatureRow(
                             icon = Icons.Filled.NotificationsActive,
+                            badgeColor = PastelYellow,
                             title = "Recordatorio diario",
-                            description = "Recibe un aviso a tu hora favorita para anotar tu nivel en 30 segundos."
+                            description = "Recibe una notificación a tu hora para anotar cómo te encuentras en 30 segundos."
                         )
-                        FeatureRow(
+                        EditorialFeatureRow(
                             icon = Icons.Filled.BarChart,
-                            title = "Resumen mensual visual",
-                            description = "Calendario de intensidad, síntomas frecuentes y adherencia a la medicación."
+                            badgeColor = PastelOlive,
+                            title = "Tendencias del mes",
+                            description = "Visualiza evolución diaria, medicación tomada y síntomas más frecuentes."
                         )
-                        FeatureRow(
+                        EditorialFeatureRow(
                             icon = Icons.Filled.PictureAsPdf,
-                            title = "Exportación en PDF",
-                            description = "Comparte o guarda un informe clínico completo para tu próxima consulta."
+                            badgeColor = PastelPink,
+                            title = "PDF para tu alergólogo",
+                            description = "Comparte o guarda tu historial completo en un informe clínico claro."
                         )
                     }
                 }
@@ -370,15 +394,16 @@ fun AuthScreen(
                         .fillMaxWidth()
                         .height(54.dp)
                         .testTag("google_sign_in_button"),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(50.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
+                        containerColor = CharcoalInk,
+                        contentColor = WarmCreamBg
                     )
                 ) {
                     if (isLoading || isCheckingSession) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(22.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = PastelPink,
                             strokeWidth = 2.5.dp
                         )
                     } else {
@@ -393,7 +418,7 @@ fun AuthScreen(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "Tus registros se sincronizan de forma privada en tu cuenta.",
+                    text = "Tus datos se guardan de forma privada en tu cuenta.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -404,8 +429,40 @@ fun AuthScreen(
 }
 
 @Composable
-private fun FeatureRow(
+private fun EditorialMiniStatTile(
+    title: String,
+    value: String,
+    bg: Color,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = bg,
+        shape = RoundedCornerShape(20.dp),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 12.dp, horizontal = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelSmall,
+                color = CharcoalInk.copy(alpha = 0.72f)
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = CharcoalInk
+            )
+        }
+    }
+}
+
+@Composable
+private fun EditorialFeatureRow(
     icon: ImageVector,
+    badgeColor: Color,
     title: String,
     description: String
 ) {
@@ -413,19 +470,19 @@ private fun FeatureRow(
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Surface(
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.size(40.dp)
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(badgeColor),
+            contentAlignment = Alignment.Center
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = title,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = title,
+                tint = CharcoalInk,
+                modifier = Modifier.size(20.dp)
+            )
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(

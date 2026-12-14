@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -32,13 +33,9 @@ import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,7 +49,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +58,11 @@ import com.example.model.AllergyCatalog
 import com.example.model.AllergyLog
 import com.example.model.UserProfile
 import com.example.pdf.AllergyPdfExporter
+import com.example.ui.theme.CharcoalInk
+import com.example.ui.theme.PastelOliveSoft
+import com.example.ui.theme.PastelPink
+import com.example.ui.theme.PastelYellowSoft
+import com.example.ui.theme.WarmCreamBg
 import com.example.ui.theme.severityColor
 import com.example.util.DateUtils
 import kotlinx.coroutines.Dispatchers
@@ -70,7 +71,7 @@ import kotlinx.coroutines.withContext
 
 private enum class HistoryFilter(val label: String) {
     ALL("Todos"),
-    HIGH_SEVERITY("Moderado a Crisis (3-5)"),
+    HIGH_SEVERITY("Nivel 3–5"),
     WITH_MEDICATION("Con medicación")
 }
 
@@ -106,7 +107,7 @@ fun HistoryScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .widthIn(max = 680.dp)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
+                .padding(horizontal = 18.dp, vertical = 10.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -115,8 +116,8 @@ fun HistoryScreen(
             ) {
                 Column {
                     Text(
-                        text = "Historial de registros",
-                        style = MaterialTheme.typography.headlineSmall
+                        text = "Historial",
+                        style = MaterialTheme.typography.headlineMedium
                     )
                     Text(
                         text = "${allLogs.size} ${if (allLogs.size == 1) "día registrado" else "días registrados"}",
@@ -126,7 +127,7 @@ fun HistoryScreen(
                 }
 
                 if (allLogs.isNotEmpty()) {
-                    OutlinedButton(
+                    Button(
                         onClick = {
                             scope.launch {
                                 val res = runCatching {
@@ -155,21 +156,25 @@ fun HistoryScreen(
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(50.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CharcoalInk,
+                            contentColor = WarmCreamBg
+                        ),
                         modifier = Modifier.testTag("history_export_all_pdf_button")
                     ) {
                         Icon(
                             imageVector = Icons.Filled.PictureAsPdf,
                             contentDescription = null,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("PDF completo")
+                        Text("PDF completo", style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier
@@ -178,25 +183,37 @@ fun HistoryScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 HistoryFilter.entries.forEach { option ->
-                    FilterChip(
-                        selected = filter == option,
+                    val selected = filter == option
+                    Surface(
                         onClick = { filter = option },
-                        label = { Text(option.label) }
-                    )
+                        shape = RoundedCornerShape(50.dp),
+                        color = if (selected) PastelPink else MaterialTheme.colorScheme.surfaceContainerLowest,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) CharcoalInk else MaterialTheme.colorScheme.outlineVariant
+                        ),
+                        modifier = Modifier.minimumInteractiveComponentSize()
+                    ) {
+                        Text(
+                            text = option.label,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (selected) CharcoalInk else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+                        )
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             if (filteredLogs.isEmpty()) {
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                    ),
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
                     shape = RoundedCornerShape(24.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 16.dp)
+                        .padding(top = 12.dp)
                 ) {
                     Column(
                         modifier = Modifier
@@ -205,12 +222,20 @@ fun HistoryScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.EventNote,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(44.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(CircleShape)
+                                .background(PastelYellowSoft),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.EventNote,
+                                contentDescription = null,
+                                tint = CharcoalInk,
+                                modifier = Modifier.size(26.dp)
+                            )
+                        }
                         Text(
                             text = if (allLogs.isEmpty()) "Aún no hay registros diarios"
                             else "No hay días con este filtro",
@@ -219,7 +244,7 @@ fun HistoryScreen(
                         )
                         Text(
                             text = if (allLogs.isEmpty()) {
-                                "Empieza anotando cómo va tu alergia hoy para construir tu resumen mensual."
+                                "Anota tu nivel de alergia de hoy para empezar tu seguimiento mensual."
                             } else {
                                 "Prueba seleccionando otro filtro arriba."
                             },
@@ -230,6 +255,11 @@ fun HistoryScreen(
                         if (allLogs.isEmpty()) {
                             Button(
                                 onClick = onGoToToday,
+                                shape = RoundedCornerShape(50.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = CharcoalInk,
+                                    contentColor = WarmCreamBg
+                                ),
                                 modifier = Modifier.testTag("empty_history_register_today_button")
                             ) {
                                 Text("Registrar hoy")
@@ -246,12 +276,10 @@ fun HistoryScreen(
                         val sev = log.severityLevel.toInt().coerceIn(1, 5)
                         val sevColor = severityColor(sev)
 
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                            ),
-                            shape = RoundedCornerShape(22.dp),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            shape = RoundedCornerShape(24.dp),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { onEditDate(log.dateKey) }
@@ -273,15 +301,15 @@ fun HistoryScreen(
                                     ) {
                                         Box(
                                             modifier = Modifier
-                                                .size(34.dp)
+                                                .size(36.dp)
                                                 .clip(CircleShape)
-                                                .background(sevColor),
+                                                .background(sevColor.copy(alpha = 0.25f)),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(
                                                 text = "$sev",
                                                 style = MaterialTheme.typography.titleSmall,
-                                                color = Color.White,
+                                                color = CharcoalInk,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
@@ -306,7 +334,7 @@ fun HistoryScreen(
                                             Icon(
                                                 imageVector = Icons.Filled.Edit,
                                                 contentDescription = "Editar registro",
-                                                tint = MaterialTheme.colorScheme.primary
+                                                tint = MaterialTheme.colorScheme.onSurface
                                             )
                                         }
                                         IconButton(
@@ -324,7 +352,7 @@ fun HistoryScreen(
 
                                 if (log.tookMedication) {
                                     Surface(
-                                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+                                        color = PastelYellowSoft,
                                         shape = RoundedCornerShape(12.dp)
                                     ) {
                                         Row(
@@ -335,18 +363,16 @@ fun HistoryScreen(
                                             Icon(
                                                 imageVector = Icons.Filled.Medication,
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                tint = CharcoalInk,
                                                 modifier = Modifier.size(16.dp)
                                             )
                                             Text(
                                                 text = buildString {
                                                     append(log.medications.joinToString(", ").ifBlank { "Tomó medicación" })
-                                                    if (log.medicationNotes.isNotBlank()) {
-                                                        append(" · ${log.medicationNotes}")
-                                                    }
+                                                    if (log.medicationNotes.isNotBlank()) append(" · ${log.medicationNotes}")
                                                 },
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                color = CharcoalInk
                                             )
                                         }
                                     }
@@ -360,25 +386,25 @@ fun HistoryScreen(
                                         log.symptoms.forEach { symptom ->
                                             Surface(
                                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                                shape = RoundedCornerShape(10.dp)
+                                                shape = RoundedCornerShape(50.dp)
                                             ) {
                                                 Text(
                                                     text = symptom,
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                                 )
                                             }
                                         }
                                         log.triggers.forEach { trigger ->
                                             Surface(
-                                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
-                                                shape = RoundedCornerShape(10.dp)
+                                                color = PastelOliveSoft,
+                                                shape = RoundedCornerShape(50.dp)
                                             ) {
                                                 Text(
                                                     text = trigger,
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                                    color = CharcoalInk,
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                                 )
                                             }
                                         }
@@ -396,7 +422,7 @@ fun HistoryScreen(
                         }
                     }
 
-                    item { Spacer(modifier = Modifier.height(12.dp)) }
+                    item { Spacer(modifier = Modifier.height(92.dp)) }
                 }
             }
         }

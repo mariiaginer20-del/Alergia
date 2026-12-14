@@ -5,6 +5,13 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+data class WeekDayChip(
+    val dateKey: String,
+    val weekdayShort: String,
+    val dayNumber: String,
+    val isFuture: Boolean
+)
+
 object DateUtils {
     private val spanishLocale = Locale("es", "ES")
 
@@ -72,6 +79,41 @@ object DateUtils {
         return formatDateKey(cal)
     }
 
+    fun buildWeekStripEndingTodayOrAround(selectedDateKey: String): List<WeekDayChip> {
+        val today = todayDateKey()
+        val endCal = parseDateKey(selectedDateKey) ?: Calendar.getInstance()
+        // Show 7 days centered/ending near selectedDateKey, shifted so today isn't followed by many empty future days
+        val todayCal = parseDateKey(today) ?: Calendar.getInstance()
+        if (endCal.after(todayCal)) {
+            endCal.time = todayCal.time
+        } else {
+            // Try putting selected date at position 5 (index 5 of 0..6) unless that exceeds today
+            val candidateEnd = (endCal.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
+            endCal.time = if (candidateEnd.after(todayCal)) todayCal.time else candidateEnd.time
+        }
+
+        val startCal = (endCal.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, -6) }
+        return (0..6).map { offset ->
+            val c = (startCal.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, offset) }
+            val key = formatDateKey(c)
+            val wd = when (c.get(Calendar.DAY_OF_WEEK)) {
+                Calendar.MONDAY -> "LU"
+                Calendar.TUESDAY -> "MA"
+                Calendar.WEDNESDAY -> "MI"
+                Calendar.THURSDAY -> "JU"
+                Calendar.FRIDAY -> "VI"
+                Calendar.SATURDAY -> "SA"
+                else -> "DO"
+            }
+            WeekDayChip(
+                dateKey = key,
+                weekdayShort = wd,
+                dayNumber = c.get(Calendar.DAY_OF_MONTH).toString(),
+                isFuture = key > today
+            )
+        }
+    }
+
     fun daysInMonth(monthKey: String): Int {
         val cal = parseMonthKey(monthKey) ?: Calendar.getInstance()
         return cal.getActualMaximum(Calendar.DAY_OF_MONTH)
@@ -83,7 +125,7 @@ object DateUtils {
     fun firstWeekdayOffsetMondayFirst(monthKey: String): Int {
         val cal = parseMonthKey(monthKey) ?: Calendar.getInstance()
         cal.set(Calendar.DAY_OF_MONTH, 1)
-        val dow = cal.get(Calendar.DAY_OF_WEEK) // Sun=1, Mon=2 .. Sat=7
+        val dow = cal.get(Calendar.DAY_OF_WEEK)
         return (dow + 5) % 7
     }
 

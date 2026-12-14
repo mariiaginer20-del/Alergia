@@ -4,6 +4,7 @@ import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,25 +24,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
-import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.MedicalInformation
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -60,6 +59,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.model.UserProfile
 import com.example.notifications.DailyReminderScheduler
+import com.example.ui.theme.CharcoalInk
+import com.example.ui.theme.PastelPink
+import com.example.ui.theme.PastelYellow
+import com.example.ui.theme.WarmCreamBg
 import com.example.util.DateUtils
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -121,7 +124,7 @@ fun SettingsScreen(
         hasPermission = granted
         if (granted) {
             DailyReminderScheduler.scheduleDailyReminder(context, reminderHour, reminderMinute)
-            onShowMessage("Notificaciones activadas. Aviso diario programado a las ${DateUtils.formatTime(reminderHour, reminderMinute)}.")
+            onShowMessage("Notificaciones activadas a las ${DateUtils.formatTime(reminderHour, reminderMinute)}.")
         } else {
             onShowMessage("Sin permiso de notificaciones no podremos enviarte el aviso diario.")
         }
@@ -136,58 +139,35 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .widthIn(max = 640.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 18.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Ajustes y perfil clínico",
-                style = MaterialTheme.typography.headlineSmall
+                text = "Ajustes y perfil",
+                style = MaterialTheme.typography.headlineMedium
             )
 
-            // --- Daily Notification Reminder Card ---
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                ),
+            // --- Notification Reminder Card (styled after Screenshot 2!) ---
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 shape = RoundedCornerShape(24.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.NotificationsActive,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "Recordatorio diario",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
+                    Text(
+                        text = "Notificación diaria",
+                        style = MaterialTheme.typography.titleMedium
+                    )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Notificación diaria",
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                            Text(
-                                text = "Te recuerda anotar tu nivel, medicación y síntomas cada día",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
                         Switch(
                             checked = reminderEnabled,
                             onCheckedChange = { checked ->
@@ -196,75 +176,97 @@ fun SettingsScreen(
                                     permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                                 }
                             },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = WarmCreamBg,
+                                checkedTrackColor = CharcoalInk,
+                                uncheckedThumbColor = CharcoalInk,
+                                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerLow
+                            ),
                             modifier = Modifier.testTag("reminder_enabled_switch")
                         )
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.AccessTime,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Hora del aviso: ${DateUtils.formatTime(reminderHour, reminderMinute)}",
+                                text = "Activar recordatorio",
                                 style = MaterialTheme.typography.bodyLarge
                             )
-                        }
-                        OutlinedButton(
-                            onClick = { showTimePicker = true },
-                            enabled = reminderEnabled,
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.testTag("pick_reminder_time_button")
-                        ) {
-                            Text("Cambiar hora")
+                            Text(
+                                text = "Aviso diario para registrar alergia y síntomas",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
 
+                    // Dropdown-style time pill matching Screenshot 2's "At 10:00 ⌄"
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        if (!hasPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            Button(
-                                onClick = {
-                                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp)
+                        Surface(
+                            onClick = { if (reminderEnabled) showTimePicker = true },
+                            shape = RoundedCornerShape(50.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp)
+                                .testTag("pick_reminder_time_button")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("Permitir notificaciones")
-                            }
-                        } else {
-                            OutlinedButton(
-                                onClick = {
-                                    val shown = DailyReminderScheduler.showReminderNotification(context)
-                                    if (shown) {
-                                        onShowMessage("Notificación de prueba enviada.")
-                                    } else {
-                                        onShowMessage("Activa el permiso de notificaciones en los ajustes del sistema.")
-                                    }
-                                },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("test_notification_button"),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
+                                Text(
+                                    text = "A las ${DateUtils.formatTime(reminderHour, reminderMinute)}",
+                                    style = MaterialTheme.typography.labelLarge
+                                )
                                 Icon(
-                                    imageVector = Icons.Filled.NotificationsNone,
-                                    contentDescription = null,
+                                    imageVector = Icons.Filled.KeyboardArrowDown,
+                                    contentDescription = "Cambiar hora",
                                     modifier = Modifier.size(18.dp)
                                 )
+                            }
+                        }
+
+                        Surface(
+                            onClick = {
+                                if (!hasPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                } else {
+                                    val shown = DailyReminderScheduler.showReminderNotification(context)
+                                    if (shown) onShowMessage("Notificación de prueba enviada.")
+                                    else onShowMessage("Activa el permiso de notificaciones en los ajustes del sistema.")
+                                }
+                            },
+                            shape = RoundedCornerShape(50.dp),
+                            color = PastelYellow,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(44.dp)
+                                .testTag("test_notification_button")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.NotificationsActive,
+                                    contentDescription = null,
+                                    tint = CharcoalInk,
+                                    modifier = Modifier.size(16.dp)
+                                )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Probar notificación ahora")
+                                Text(
+                                    text = if (!hasPermission && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                        "Permitir"
+                                    } else {
+                                        "Probar aviso"
+                                    },
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = CharcoalInk
+                                )
                             }
                         }
                     }
@@ -272,32 +274,20 @@ fun SettingsScreen(
             }
 
             // --- Patient Clinical Info Card ---
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                ),
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 shape = RoundedCornerShape(24.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.MedicalInformation,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = "Datos para tu informe PDF",
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                    }
+                    Text(
+                        text = "Datos para tu informe PDF",
+                        style = MaterialTheme.typography.titleMedium
+                    )
 
                     OutlinedTextField(
                         value = patientName,
@@ -307,36 +297,48 @@ fun SettingsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("patient_name_input"),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                            focusedBorderColor = CharcoalInk
+                        )
                     )
 
                     OutlinedTextField(
                         value = knownAllergies,
                         onValueChange = { if (it.length <= 300) knownAllergies = it },
                         label = { Text("Alergias conocidas o diagnóstico") },
-                        placeholder = { Text("Ej: Polen de gramíneas, olivo, ácaros del polvo") },
+                        placeholder = { Text("Ej: Gramíneas, olivo, ácaros") },
                         minLines = 2,
                         maxLines = 3,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("known_allergies_input"),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                            focusedBorderColor = CharcoalInk
+                        )
                     )
 
                     OutlinedTextField(
                         value = allergistName,
                         onValueChange = { if (it.length <= 80) allergistName = it },
-                        label = { Text("Nombre de tu alergólogo (opcional)") },
+                        label = { Text("Alergólogo (opcional)") },
                         placeholder = { Text("Ej: Dra. Martínez") },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("allergist_name_input"),
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                            focusedBorderColor = CharcoalInk
+                        )
                     )
 
                     Text(
-                        text = "Tu medicación habitual (accesos rápidos)",
+                        text = "Tu medicación habitual",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -346,30 +348,40 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         regularMeds.forEach { med ->
-                            InputChip(
-                                selected = true,
+                            Surface(
                                 onClick = { regularMeds.remove(med) },
-                                label = { Text(med) },
-                                trailingIcon = {
+                                shape = RoundedCornerShape(50.dp),
+                                color = PastelPink
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(med, style = MaterialTheme.typography.labelMedium, color = CharcoalInk)
                                     Icon(
                                         imageVector = Icons.Filled.Close,
                                         contentDescription = "Quitar $med",
-                                        modifier = Modifier.size(16.dp)
+                                        tint = CharcoalInk,
+                                        modifier = Modifier.size(14.dp)
                                     )
                                 }
-                            )
+                            }
                         }
-                        OutlinedButton(
+                        Surface(
                             onClick = { showAddRegularMedDialog = true },
-                            shape = RoundedCornerShape(12.dp)
+                            shape = RoundedCornerShape(50.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.Add,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Añadir")
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(15.dp))
+                                Text("Añadir", style = MaterialTheme.typography.labelMedium)
+                            }
                         }
                     }
 
@@ -390,12 +402,16 @@ fun SettingsScreen(
                             .fillMaxWidth()
                             .height(50.dp)
                             .testTag("save_settings_button"),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(50.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CharcoalInk,
+                            contentColor = WarmCreamBg
+                        )
                     ) {
                         if (isSaving) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
+                                color = PastelPink,
                                 strokeWidth = 2.dp
                             )
                         } else {
@@ -406,12 +422,10 @@ fun SettingsScreen(
             }
 
             // --- Account Card ---
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                ),
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceContainerLowest,
                 shape = RoundedCornerShape(24.dp),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -432,7 +446,8 @@ fun SettingsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("sign_out_button"),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(50.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
                         colors = ButtonDefaults.outlinedButtonColors(
                             contentColor = MaterialTheme.colorScheme.error
                         )
@@ -448,7 +463,7 @@ fun SettingsScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(92.dp))
         }
     }
 
@@ -475,7 +490,11 @@ fun SettingsScreen(
                         reminderHour = timePickerState.hour
                         reminderMinute = timePickerState.minute
                         showTimePicker = false
-                    }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CharcoalInk,
+                        contentColor = WarmCreamBg
+                    )
                 ) {
                     Text("Confirmar")
                 }
@@ -511,7 +530,11 @@ fun SettingsScreen(
                         }
                         showAddRegularMedDialog = false
                     },
-                    enabled = newMed.trim().isNotEmpty()
+                    enabled = newMed.trim().isNotEmpty(),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CharcoalInk,
+                        contentColor = WarmCreamBg
+                    )
                 ) {
                     Text("Añadir")
                 }

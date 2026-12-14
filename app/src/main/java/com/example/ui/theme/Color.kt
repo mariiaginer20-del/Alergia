@@ -2,61 +2,43 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Botanical Clinical Wellness Palette
-val TealPrimary = Color(0xFF0E5F58)
-val TealPrimaryDark = Color(0xFF0A4742)
-val MintContainer = Color(0xFFCDEEE5)
-val OnMintContainer = Color(0xFF062925)
+// Editorial Warm Cream & Ink Wellness Palette (inspired by reference)
+val WarmCreamBg = Color(0xFFF7F3EA)
+val WarmCreamSurface = Color(0xFFFFFDF8)
+val WarmCreamLow = Color(0xFFEFEAE0)
+val WarmCreamHigh = Color(0xFFE7E1D4)
+val WarmHairline = Color(0xFFDCD5C7)
 
-val SageSecondary = Color(0xFF4B6B64)
-val SageContainer = Color(0xFFDCEBE6)
-val OnSageContainer = Color(0xFF142A25)
+val CharcoalInk = Color(0xFF181715)
+val CharcoalMuted = Color(0xFF5D5A54)
+val CharcoalSubtle = Color(0xFF8B867D)
 
-val TerracottaTertiary = Color(0xFFC85C42)
-val TerracottaContainer = Color(0xFFFFDAD2)
-val OnTerracottaContainer = Color(0xFF3E1007)
+// Signature Pastel Shapes & Highlights
+val PastelYellow = Color(0xFFF2DA6E)
+val PastelYellowSoft = Color(0xFFF9ECC0)
+val PastelPink = Color(0xFFF4C2DF)
+val PastelPinkSoft = Color(0xFFFAE2F0)
+val PastelOlive = Color(0xFFB8C779)
+val PastelOliveSoft = Color(0xFFE1E9BF)
+val PastelBlue = Color(0xFFB8CEE8)
+val PastelBlueSoft = Color(0xFFDEE9F6)
+val PastelCoral = Color(0xFFE88B6E)
 
-val SurfaceLight = Color(0xFFF7FAF8)
-val SurfaceContainerLowestLight = Color(0xFFFFFFFF)
-val SurfaceContainerLowLight = Color(0xFFF0F5F2)
-val SurfaceContainerLight = Color(0xFFE9F0EC)
-val SurfaceContainerHighLight = Color(0xFFE1EAE5)
-val OutlineLight = Color(0xFFBAC6C0)
-val OutlineVariantLight = Color(0xFFD5E0DA)
-val OnSurfaceLight = Color(0xFF15201D)
-val OnSurfaceVariantLight = Color(0xFF44544F)
-
-// Dark mode palette
-val TealDarkPrimary = Color(0xFF7AD7C7)
-val OnTealDarkPrimary = Color(0xFF003731)
-val TealDarkContainer = Color(0xFF0B4E47)
-val OnTealDarkContainer = Color(0xFF9DF3E3)
-
-val SageDarkSecondary = Color(0xFFB3CCC5)
-val OnSageDarkSecondary = Color(0xFF1F3530)
-val SageDarkContainer = Color(0xFF354B46)
-val OnSageDarkContainer = Color(0xFFCFE8E1)
-
-val TerracottaDarkTertiary = Color(0xFFFFB4A3)
-val OnTerracottaDarkTertiary = Color(0xFF5F1A0B)
-val TerracottaDarkContainer = Color(0xFF832D1B)
-val OnTerracottaDarkContainer = Color(0xFFFFDAD2)
-
-val SurfaceDark = Color(0xFF0E1513)
-val SurfaceContainerLowDark = Color(0xFF161F1C)
-val SurfaceContainerDark = Color(0xFF1B2522)
-val SurfaceContainerHighDark = Color(0xFF25302C)
-val OutlineDark = Color(0xFF7D8E88)
-val OutlineVariantDark = Color(0xFF3A4944)
-val OnSurfaceDark = Color(0xFFE1EAE6)
-val OnSurfaceVariantDark = Color(0xFFBAC8C2)
+// Dark Mode Warm Obsidian Palette
+val DarkWarmBg = Color(0xFF161513)
+val DarkWarmSurface = Color(0xFF1F1D1A)
+val DarkWarmLow = Color(0xFF272420)
+val DarkWarmHigh = Color(0xFF312D28)
+val DarkWarmOutline = Color(0xFF47423B)
+val DarkWarmText = Color(0xFFF5F1E8)
+val DarkWarmMuted = Color(0xFFB8B2A6)
 
 // Semantic Allergy Severity Levels (1 = Muy leve .. 5 = Crisis)
-val SeverityLevel1 = Color(0xFF2A9D6F) // Muy leve / Sin síntomas
-val SeverityLevel2 = Color(0xFF6BBF59) // Leve
-val SeverityLevel3 = Color(0xFFE5A93B) // Moderado
-val SeverityLevel4 = Color(0xFFE3743D) // Intenso
-val SeverityLevel5 = Color(0xFFD14343) // Muy intenso / Crisis
+val SeverityLevel1 = Color(0xFF8FAE53) // Olive sage
+val SeverityLevel2 = Color(0xFF7FA8D9) // Soft periwinkle blue
+val SeverityLevel3 = Color(0xFFE5C443) // Butter yellow
+val SeverityLevel4 = Color(0xFFE48957) // Warm apricot coral
+val SeverityLevel5 = Color(0xFFD15362) // Deep berry rose
 
 fun severityColor(level: Int): Color = when (level) {
     1 -> SeverityLevel1
@@ -64,5 +46,14 @@ fun severityColor(level: Int): Color = when (level) {
     3 -> SeverityLevel3
     4 -> SeverityLevel4
     5 -> SeverityLevel5
-    else -> TealPrimary
+    else -> CharcoalInk
+}
+
+fun severityPastelBg(level: Int): Color = when (level) {
+    1 -> PastelOliveSoft
+    2 -> PastelBlueSoft
+    3 -> PastelYellowSoft
+    4 -> Color(0xFFFBE1D3)
+    5 -> PastelPinkSoft
+    else -> WarmCreamLow
 }
